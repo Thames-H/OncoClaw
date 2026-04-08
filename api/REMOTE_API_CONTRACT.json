@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oncoclaw.local/contracts/remote-api-contract.json",
+  "title": "OncoClaw Remote API Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "basePathRule": {
+      "type": "string",
+      "description": "OncoClaw expects POST {base}/jobs and GET {base}/jobs/{job_id}"
+    },
+    "statusEnum": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "submitRequestSchema": {
+      "$ref": "#/$defs/submitRequest"
+    },
+    "submitResponseSchema": {
+      "$ref": "#/$defs/submitResponse"
+    },
+    "getJobResponseSchema": {
+      "$ref": "#/$defs/getJobResponse"
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "submitRequest": {
+          "$ref": "#/$defs/submitRequest"
+        },
+        "submitResponse": {
+          "$ref": "#/$defs/submitResponse"
+        },
+        "getJobRunningResponse": {
+          "$ref": "#/$defs/getJobResponse"
+        },
+        "getJobCompletedResponse": {
+          "$ref": "#/$defs/getJobResponse"
+        },
+        "getJobFailedResponse": {
+          "$ref": "#/$defs/getJobResponse"
+        }
+      },
+      "required": [
+        "submitRequest",
+        "submitResponse",
+        "getJobRunningResponse",
+        "getJobCompletedResponse",
+        "getJobFailedResponse"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "basePathRule",
+    "statusEnum",
+    "submitRequestSchema",
+    "submitResponseSchema",
+    "getJobResponseSchema",
+    "examples"
+  ],
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "submitRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "capability_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "step_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "execution_mode": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "run_dir": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "required": [
+        "run_id",
+        "capability_id",
+        "step_no",
+        "title",
+        "execution_mode",
+        "run_dir"
+      ]
+    },
+    "submitResponse": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      },
+      "required": [
+        "job_id",
+        "status"
+      ]
+    },
+    "getJobResponse": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "status"
+      ]
+    }
+  },
+  "versionedExamples": {
+    "submitRequest": {
+      "run_id": "run_20260405_001",
+      "capability_id": "step1_preprocess_qc",
+      "step_no": 1,
+      "title": "Step 1: NGS/ONT preprocessing and QC",
+      "execution_mode": "remote_only",
+      "run_dir": "OncoClaw/runs/run_20260405_001"
+    },
+    "submitResponse": {
+      "job_id": "job_abc123",
+      "status": "submitted"
+    },
+    "getJobRunningResponse": {
+      "job_id": "job_abc123",
+      "status": "running",
+      "outputs": [],
+      "logs": [
+        "job accepted",
+        "worker scheduled"
+      ]
+    },
+    "getJobCompletedResponse": {
+      "job_id": "job_abc123",
+      "status": "completed",
+      "outputs": [
+        "/remote/path/step1/result.json",
+        "/remote/path/step1/metrics.tsv"
+      ],
+      "logs": [
+        "cellranger count started",
+        "cellranger count finished"
+      ]
+    },
+    "getJobFailedResponse": {
+      "job_id": "job_abc123",
+      "status": "failed",
+      "outputs": [],
+      "logs": [
+        "stderr: out of memory"
+      ],
+      "error": "Cell Ranger exited with code 137"
+    }
+  }
+}

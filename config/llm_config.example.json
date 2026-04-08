@@ -1,0 +1,6 @@
+{
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "api_key": "sk-REPLACE_ME",
+  "model": "qwen3.6-plus",
+  "api_mode": "chat_completions"
+}

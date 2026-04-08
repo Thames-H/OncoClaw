@@ -1,0 +1,10 @@
+# Runtime outputs
+runs/
+
+# Local secrets/config overrides
+config/llm_config.local.json
+config/llm_config.private.json
+
+# Python cache
+__pycache__/
+*.pyc
